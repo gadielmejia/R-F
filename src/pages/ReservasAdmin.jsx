@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getReservations } from "../services/reservationService";
-import { updateReservation } from "../services/reservationService";
-import { updateAppointmentState } from "../services/appointmentService";
+import { getReservations, updateReservation } from "../services/reservationService";
+import { getAppointments, updateAppointmentState } from "../services/appointmentService";
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
 import "../styles/Dashboardad.css";
