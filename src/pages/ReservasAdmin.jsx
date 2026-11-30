@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-<<<<<<< HEAD
-import { getReservations } from "../services/reservationService";
-import { updateReservation } from "../services/reservationService";
-import { updateAppointmentState } from "../services/appointmentService";
-=======
 import { getReservations, updateReservation } from "../services/reservationService";
 import { getAppointments, updateAppointmentState } from "../services/appointmentService";
->>>>>>> 62f50a646057484c90174199b6b18ff66390abc4
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
 import "../styles/Dashboardad.css";
@@ -339,8 +333,4 @@ function ReservasAdmin() {
   );
 }
 
-<<<<<<< HEAD
 export default ReservasAdmin;
-=======
-export default ReservasAdmin;
->>>>>>> 62f50a646057484c90174199b6b18ff66390abc4

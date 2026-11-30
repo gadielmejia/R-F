@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { getReservationsByClient, updateReservation } from "../services/reservationService";
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
+import { showFormFeedback } from "../services/formFeedback";
 
 const ESTADO_COLORS = {
   Pendiente: { bg: "#FFF3E0", color: "#E65100" },
@@ -39,7 +40,7 @@ function MisReservas() {
     const hoy = new Date();
     const inicio = new Date(reserva.fecha_inicio);
     if (inicio <= hoy) {
-      alert("No puedes cancelar una reserva que ya inició o ya pasó.");
+      showFormFeedback("No puedes cancelar una reserva que ya inició o ya pasó.", "error");
       return;
     }
     if (!confirm("¿Estás seguro de que deseas cancelar esta reserva?")) return;
@@ -53,7 +54,7 @@ function MisReservas() {
         r.idReserva === reserva.idReserva ? updated : r
       ));
     } catch (err) {
-      alert("Error al cancelar: " + err.message);
+      showFormFeedback("Error al cancelar: " + err.message, "error");
     } finally {
       setCancelando(null);
     }

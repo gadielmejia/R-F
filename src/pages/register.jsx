@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { showFormFeedback } from '../services/formFeedback';
 import Footer from '../components/Footer';
 import '../styles/register.css';
 
@@ -45,11 +46,9 @@ export default function Register() {
   const [avatarSrc,    setAvatarSrc]    = useState(null);
   const [dragging,     setDragging]     = useState(false);
   const [loading,      setLoading]      = useState(false);
-  const [toast,        setToast]        = useState({ show: false, msg: '', type: 'success' });
   const { theme, toggleTheme } = useTheme();
 
   const avatarInputRef = useRef(null);
-  const toastTimer     = useRef(null);
 
 const handleSubmit = async (e) => {
   e.preventDefault();
@@ -82,18 +81,17 @@ const handleSubmit = async (e) => {
     }
     showToast('¡Cuenta creada exitosamente! Redirigiendo…', 'success');
     setTimeout(() => { window.location.href = '/login'; }, 2000);
-  } catch (err) {
+  } catch {
     showToast('Error de conexión con el servidor.', 'error');
   } finally {
     setLoading(false);
   }
 };
   
-  const showToast = useCallback((msg, type = 'success') => {
-    clearTimeout(toastTimer.current);
-    setToast({ show: true, msg, type });
-    toastTimer.current = setTimeout(() => setToast(t => ({ ...t, show: false })), 3500);
-  }, []);
+  const showToast = useCallback(
+    (message, type = 'success') => showFormFeedback(message, type),
+    [],
+  );
 
   const setError = useCallback((field, msg) => {
     setErrors(prev     => ({ ...prev, [field]: msg   }));
@@ -411,9 +409,6 @@ const handleSubmit = async (e) => {
 
       <Footer />
 
-      <div className={`toast${toast.show ? ' show' : ''} ${toast.type}`} role="status" aria-live="polite">
-        {toast.msg}
-      </div>
     </>
   );
 }

@@ -1,0 +1,54 @@
+.app-feedback {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(440px, calc(100vw - 40px));
+  padding: 14px 16px;
+  border-left: 5px solid currentColor;
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  font-weight: 600;
+  animation: app-feedback-in 180ms ease-out;
+}
+
+.app-feedback-success {
+  background: #187a36;
+}
+
+.app-feedback-error {
+  background: #b42318;
+}
+
+.app-feedback button {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+}
+
+@keyframes app-feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-feedback {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 import { useTheme } from "../context/ThemeContext";
+import { showFormFeedback } from "../services/formFeedback";
 import "../styles/login.css";
 
 function Login() {
@@ -37,10 +38,11 @@ const handleSubmit = async (e) => {
         });
         const json = await res.json();
         if (!res.ok) {
-            alert(json.message || 'Credenciales incorrectas');
+            showFormFeedback(json.message || 'Credenciales incorrectas', 'error');
             return;
         }
 
+        showFormFeedback(json.message || 'Inicio de sesión exitoso', 'success');
         // Guardar token y datos de usuario
         const { token, usuario } = json.data;
         const normalizedUser = normalizeUser(usuario);
@@ -54,8 +56,8 @@ const handleSubmit = async (e) => {
         } else {
             navigate('/dashboarduser', { replace: true });
         }
-    } catch (err) {
-        alert('Error de conexión con el servidor');
+    } catch {
+        showFormFeedback('Error de conexión con el servidor', 'error');
     }
 };
     return (

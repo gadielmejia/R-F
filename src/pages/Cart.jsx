@@ -5,6 +5,7 @@ import { getUsers } from "../services/userService";
 import { createReservation } from "../services/reservationService";
 import { createAppointment } from "../services/appointmentService";
 import { useTheme } from "../context/ThemeContext";
+import { showFormFeedback } from "../services/formFeedback";
 import "../styles/cart.css"; // Ruta hacia tus estilos del carrito
 
 function Cart() {
@@ -83,15 +84,15 @@ function Cart() {
 
   const openCitaModal = () => {
     if (!cartItems.length) {
-      alert('Tu carrito está vacío. Agrega prendas para continuar.');
+      showFormFeedback('Tu carrito está vacío. Agrega prendas para continuar.', 'error');
       return;
     }
     if (adminLoading) {
-      alert('Cargando información del administrador. Por favor intenta de nuevo en un momento.');
+      showFormFeedback('Cargando información del administrador. Intenta de nuevo en un momento.', 'error');
       return;
     }
     if (!adminId) {
-      alert('No hay administrador disponible para agendar la cita. Por favor contacta con soporte.');
+      showFormFeedback('No hay administrador disponible para agendar la cita. Contacta con soporte.', 'error');
       return;
     }
     setShowCitaModal(true);
@@ -201,8 +202,6 @@ function Cart() {
 
       // Cerrar modal y mostrar confirmación
       closeCitaModal();
-      alert("¡Cita agendada exitosamente! Las prendas han sido marcadas como reservadas.");
-      
       navigate("/citas");
     } catch (err) {
       console.error(err);

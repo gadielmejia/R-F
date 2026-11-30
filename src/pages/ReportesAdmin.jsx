@@ -3,11 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
 import { downloadQuarterlyReport } from "../services/reportService";
+import { showFormFeedback } from "../services/formFeedback";
 import "../styles/ReportesAdmin.css";
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
-const maximumYear = 9998;
 
 async function getDownloadError(error) {
   const blob = error.response?.data;
@@ -45,8 +45,10 @@ function ReportesAdmin() {
     event.preventDefault();
     const selectedYear = Number(year);
     const selectedQuarter = Number(quarter);
-    if (!Number.isInteger(selectedYear) || selectedYear < 1 || selectedYear > maximumYear) {
-      setErrorMessage(`Ingresa un año entre 1 y ${maximumYear}.`);
+    if (!Number.isInteger(selectedYear) || selectedYear < currentYear - 1 || selectedYear > currentYear) {
+      const message = `El año debe ser ${currentYear - 1} o ${currentYear}.`;
+      setErrorMessage(message);
+      showFormFeedback(message, "error");
       return;
     }
 
@@ -62,8 +64,11 @@ function ReportesAdmin() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showFormFeedback("Reporte descargado exitosamente.", "success");
     } catch (error) {
-      setErrorMessage(await getDownloadError(error));
+      const message = await getDownloadError(error);
+      setErrorMessage(message);
+      showFormFeedback(message, "error");
     } finally {
       setDownloading(false);
     }
@@ -105,8 +110,8 @@ function ReportesAdmin() {
               Año
               <input
                 type="number"
-                min="1"
-                max={maximumYear}
+                min={currentYear - 1}
+                max={currentYear}
                 value={year}
                 onChange={(event) => setYear(event.target.value)}
                 required

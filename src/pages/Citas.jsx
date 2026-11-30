@@ -4,11 +4,7 @@ import Footer from "../components/Footer";
 import { getAppointmentsByClient, createAppointment } from "../services/appointmentService";
 import { getUsers } from "../services/userService";
 import { useTheme } from "../context/ThemeContext";
-<<<<<<< HEAD
-import "../styles/citas.css";
-=======
 import "../styles/Citas.css";
->>>>>>> 62f50a646057484c90174199b6b18ff66390abc4
 
 function CitasUser() {
   const navigate = useNavigate();
@@ -21,8 +17,6 @@ function CitasUser() {
   const [fecha, setFecha] = useState("");
   const [hora, setHora] = useState("");
   const [notas, setNotas] = useState("");
-  const [toast, setToast] = useState({ show: false, message: "" });
-  const [toastTimeoutId, setToastTimeoutId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
   const [error, setError] = useState("");
@@ -67,13 +61,6 @@ function CitasUser() {
     toggleTheme();
   };
 
-  const showToast = (message) => {
-    if (toastTimeoutId) clearTimeout(toastTimeoutId);
-    setToast({ show: true, message });
-    const timeout = setTimeout(() => setToast({ show: false, message: "" }), 3000);
-    setToastTimeoutId(timeout);
-  };
-
   const handleAgendarCita = async (e) => {
     e.preventDefault();
     setError("");
@@ -105,7 +92,6 @@ function CitasUser() {
       setFecha("");
       setHora("");
       setNotas("");
-      showToast("¡Cita agendada correctamente!");
     } catch (err) {
       console.error(err);
       setError(err.response?.data?.message || "Error al agendar la cita.");
@@ -142,24 +128,6 @@ function CitasUser() {
 
   return (
     <div className={`citas-page ${theme === "dark" ? "dark" : ""}`}>
-      <div className={`apple-notification-toast ${toast.show ? "show" : ""}`}>
-        <div className="apple-toast-blur-bg"></div>
-        <div className="apple-toast-inner">
-          <div className="apple-toast-icon-wrapper">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-          </div>
-          <div className="apple-toast-info">
-            <span className="apple-toast-app-name">RentStyle Citas</span>
-            <p className="apple-toast-text">{toast.message}</p>
-          </div>
-        </div>
-      </div>
-
       <nav className="login-nav">
         <div className="login-nav-inner">
           <h2 className="login-logo">RentStyle</h2>

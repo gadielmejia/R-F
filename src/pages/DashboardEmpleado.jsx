@@ -12,7 +12,6 @@ function DashboardEmpleado() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [productCount, setProductCount] = useState(0);
   const [inventoryStats, setInventoryStats] = useState({ total: 0, disponible: 0, reservado: 0, alquilado: 0, reparacion: 0 });
 
@@ -124,8 +123,6 @@ function DashboardEmpleado() {
       setUsuarios(prev => [data.data, ...prev]);
       setForm({ nombre: "", documento: "", telefono: "", correo: "", Contrasena: "", confirmar: "" });
       setShowForm(false);
-      setSuccess("✅ Usuario creado exitosamente.");
-      setTimeout(() => setSuccess(""), 3000);
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Error creando usuario.");
     } finally {
@@ -181,13 +178,6 @@ function DashboardEmpleado() {
             ⚠ {error}
           </div>
         )}
-        {success && (
-          <div style={{ background: "#E8F5E9", color: "#1B5E20", padding: "12px 16px",
-            borderRadius: "8px", marginBottom: "1rem", fontWeight: 600 }}>
-            {success}
-          </div>
-        )}
-
         {/* Stats */}
         <div className="stats-grid">
           <div className="stat-card"><h3>Total usuarios</h3><p>{stats.total}</p></div>

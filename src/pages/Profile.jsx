@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 import { useTheme } from "../context/ThemeContext";
+import { showFormFeedback } from "../services/formFeedback";
 import "../styles/profile.css"; // Ruta hacia los estilos de perfil
 
 function Profile() {
@@ -22,10 +23,6 @@ function Profile() {
   const [telefono, setTelefono] = useState(currentUser.telefono || "");
   const [avatarPreview, setAvatarPreview] = useState(currentUser.avatar_url || "");
   const [avatarFile, setAvatarFile] = useState(null);
-
-  // 4. Estados para la Notificación Apple
-  const [toast, setToast] = useState({ show: false, message: "" });
-  const [toastTimeoutId, setToastTimeoutId] = useState(null);
 
   // Proteger ruta
   useEffect(() => {
@@ -88,13 +85,10 @@ function Profile() {
       setCurrentUser(usuarioActualizado);
       localStorage.setItem('currentUser', JSON.stringify(usuarioActualizado));
 
-      if (toastTimeoutId) clearTimeout(toastTimeoutId);
-      setToast({ show: true, message: 'Perfil actualizado con éxito.' });
-      const timeout = setTimeout(() => setToast({ show: false, message: '' }), 3000);
-      setToastTimeoutId(timeout);
+      showFormFeedback('Perfil actualizado con éxito.', 'success');
     } catch (error) {
       console.error(error);
-      alert(error.message || 'No se pudo actualizar el perfil.');
+      showFormFeedback(error.message || 'No se pudo actualizar el perfil.', 'error');
     }
   };
 
@@ -106,23 +100,6 @@ function Profile() {
   return (
     <div className={`profile-page ${theme === "dark" ? "dark" : ""}`}>
       
-      {/* NOTIFICACIÓN ESTILO APPLE */}
-      <div className={`apple-notification-toast ${toast.show ? "show" : ""}`}>
-        <div className="apple-toast-blur-bg"></div>
-        <div className="apple-toast-inner">
-          <div className="apple-toast-icon-wrapper">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-          </div>
-          <div className="apple-toast-info">
-            <span className="apple-toast-app-name">RentStyle Perfil</span>
-            <p className="apple-toast-text">{toast.message}</p>
-          </div>
-        </div>
-      </div>
-
       {/* NAVBAR FIJO BLANCO TOTALMENTE HOMOLOGADO */}
       <nav className="login-nav">
         <div className="login-nav-inner">

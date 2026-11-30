@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { updateAppointmentState, createAppointment } from "../services/appointmentService";
+import {
+  getAppointmentsByClient,
+  updateAppointmentState,
+  createAppointment,
+} from "../services/appointmentService";
 import { getReservationsByClient } from "../services/reservationService";
 import { getUsers } from "../services/userService";
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
+import { showFormFeedback } from "../services/formFeedback";
 
 function AgendarCita() {
   const navigate = useNavigate();
@@ -13,7 +18,6 @@ function AgendarCita() {
   const [form, setForm] = useState({ id_reserva: "", fecha_cita: "", hora_cita: "", motivo: "" });
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
-  const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
   const user = JSON.parse(localStorage.getItem("currentUser") || "null");
@@ -58,7 +62,10 @@ function AgendarCita() {
       const updated = res.data?.data;
       setCitas(prev => prev.map(c => c.idCita === idCita ? updated || { ...c, estado: "Cancelada" } : c));
     } catch (err) {
-      alert("Error al cancelar: " + (err.message || "No se pudo cancelar la cita."));
+      showFormFeedback(
+        "Error al cancelar: " + (err.message || "No se pudo cancelar la cita."),
+        "error",
+      );
     }
   };
 
@@ -81,8 +88,6 @@ function AgendarCita() {
       const data = res.data;
       setCitas(prev => [data.data, ...prev]);
       setForm(f => ({ ...f, id_reserva: "", fecha_cita: "", hora_cita: "", motivo: "" }));
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -122,12 +127,6 @@ function AgendarCita() {
         {/* Formulario */}
         <div className="dashboard-card">
           <h2>Nueva cita</h2>
-          {success && (
-            <div style={{ background: "#E8F5E9", color: "#1B5E20", padding: "12px 16px",
-              borderRadius: "8px", marginBottom: "1rem", fontWeight: 600 }}>
-              ✅ ¡Cita agendada exitosamente!
-            </div>
-          )}
           {error && <p className="field-alert">⚠ {error}</p>}
 
           <form className="form-container" onSubmit={handleSubmit}>

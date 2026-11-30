@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import AppFeedback from './components/AppFeedback';
 import Inicio from './components/Inicio';
 import Register from './pages/register';
 import Login from './pages/Login';
@@ -19,6 +20,7 @@ import ReportesAdmin from "./pages/ReportesAdmin";
 function App() {
   return (
     <BrowserRouter>
+      <AppFeedback />
       <Routes>
         <Route path="/" element={<Inicio />} />
         <Route path="/registro" element={<Register />} />
