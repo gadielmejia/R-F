@@ -4,7 +4,11 @@ import Footer from "../components/Footer";
 import { getAppointmentsByClient, createAppointment } from "../services/appointmentService";
 import { getUsers } from "../services/userService";
 import { useTheme } from "../context/ThemeContext";
+<<<<<<< HEAD
 import "../styles/citas.css";
+=======
+import "../styles/Citas.css";
+>>>>>>> 62f50a646057484c90174199b6b18ff66390abc4
 
 function CitasUser() {
   const navigate = useNavigate();
