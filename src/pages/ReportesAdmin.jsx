@@ -8,6 +8,22 @@ import "../styles/ReportesAdmin.css";
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
+const DOWNLOAD_HISTORY_KEY = "quarterlyReportDownloadHistory";
+
+function readDownloadHistory() {
+  try {
+    return JSON.parse(sessionStorage.getItem(DOWNLOAD_HISTORY_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function formatDownloadDate(value) {
+  return new Intl.DateTimeFormat("es-CO", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
 
 async function getDownloadError(error) {
   const blob = error.response?.data;
@@ -32,6 +48,7 @@ function ReportesAdmin() {
   const [quarter, setQuarter] = useState(String(Math.floor(currentDate.getMonth() / 3) + 1));
   const [downloading, setDownloading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [downloadHistory, setDownloadHistory] = useState(readDownloadHistory);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,6 +57,14 @@ function ReportesAdmin() {
       navigate("/login", { replace: true });
     }
   }, [navigate]);
+
+  const addHistoryEntry = (entry) => {
+    setDownloadHistory((previousHistory) => {
+      const updatedHistory = [entry, ...previousHistory].slice(0, 50);
+      sessionStorage.setItem(DOWNLOAD_HISTORY_KEY, JSON.stringify(updatedHistory));
+      return updatedHistory;
+    });
+  };
 
   const downloadReport = async (event) => {
     event.preventDefault();
@@ -64,10 +89,26 @@ function ReportesAdmin() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      addHistoryEntry({
+        id: `${Date.now()}-${selectedYear}-T${selectedQuarter}`,
+        year: selectedYear,
+        quarter: selectedQuarter,
+        status: "success",
+        filename: `reporte_trimestral_${selectedYear}_T${selectedQuarter}.xlsx`,
+        date: new Date().toISOString(),
+      });
       showFormFeedback("Reporte descargado exitosamente.", "success");
     } catch (error) {
       const message = await getDownloadError(error);
       setErrorMessage(message);
+      addHistoryEntry({
+        id: `${Date.now()}-${selectedYear}-T${selectedQuarter}`,
+        year: selectedYear,
+        quarter: selectedQuarter,
+        status: "error",
+        message,
+        date: new Date().toISOString(),
+      });
       showFormFeedback(message, "error");
     } finally {
       setDownloading(false);
@@ -76,6 +117,7 @@ function ReportesAdmin() {
 
   const logout = () => {
     localStorage.clear();
+    sessionStorage.removeItem(DOWNLOAD_HISTORY_KEY);
     navigate("/login", { replace: true });
   };
 
@@ -135,6 +177,47 @@ function ReportesAdmin() {
             El historial detallado se conserva desde que se instaló la auditoría; los datos anteriores se muestran
             según las fechas que ya estaban guardadas.
           </p>
+
+          <section className="download-history" aria-labelledby="download-history-title">
+            <div className="download-history-header">
+              <h3 id="download-history-title">Historial de descargas</h3>
+              {downloadHistory.length > 0 && (
+                <button
+                  type="button"
+                  className="download-history-clear"
+                  onClick={() => {
+                    setDownloadHistory([]);
+                    sessionStorage.removeItem(DOWNLOAD_HISTORY_KEY);
+                  }}
+                >
+                  Limpiar historial
+                </button>
+              )}
+            </div>
+
+            {downloadHistory.length === 0 ? (
+              <p className="download-history-empty">Aún no hay descargas o intentos registrados en esta sesión.</p>
+            ) : (
+              <div className="download-history-list">
+                {downloadHistory.map((item) => (
+                  <article className="download-history-item" key={item.id}>
+                    <div>
+                      <strong>{item.year} · T{item.quarter}</strong>
+                      <span>{formatDownloadDate(item.date)}</span>
+                    </div>
+                    <span className={`download-history-status ${item.status}`}>
+                      {item.status === "success" ? "Descargado" : "No descargado"}
+                    </span>
+                    {item.status === "success" ? (
+                      <code>{item.filename}</code>
+                    ) : (
+                      <p>{item.message}</p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         </section>
       </main>
 
